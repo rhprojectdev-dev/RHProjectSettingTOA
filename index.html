@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RHProject — Roblox Sound Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--panel2:#1b2741;--line:#2b3958;--txt:#eef3ff;--muted:#9eacc8;--accent:#72a7ff;--green:#6ee7b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172746,var(--bg) 55%);color:var(--txt);font:15px system-ui,Segoe UI,Arial}
+main{max-width:1050px;margin:auto;padding:28px 16px 60px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#72a7ff,#8b5cf6);display:grid;place-items:center;font-weight:900;color:#081326}.sub{color:var(--muted);margin-top:4px}h1{font-size:25px;margin:0}h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(180deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0003}.wide{grid-column:1/-1}.upload{border:1px dashed #53688e;border-radius:14px;padding:20px;text-align:center;background:#0d1628}.upload input{max-width:100%;margin-top:12px}.file{color:var(--green);font-size:13px;margin-top:8px}.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}button{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:#081326;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;margin:13px 0}.row label{color:#dbe5fa}.row output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);grid-column:1/-1;margin-top:-5px}.row label{grid-column:1}.row output{grid-column:2;grid-row:1}.hint{font-size:12px;color:var(--muted);line-height:1.5}.tag{display:inline-block;font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);margin-left:6px}.meter{height:7px;background:#263451;border-radius:9px;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;width:0;background:var(--green)}.status{font-size:13px;color:var(--muted);margin-top:10px}.check{display:flex;gap:9px;align-items:center;margin:10px 0;color:#dbe5fa}.check input{accent-color:var(--accent)}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:15px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.row{grid-template-columns:1fr 90px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="logo">RH</div><div><h1>RHProject — Roblox Sound Lab</h1><div class="sub">Upload MP3, atur efek, lalu bandingkan suara original dan hasil proses.</div></div></header>
+
+  <section class="panel">
+    <h2>1. Upload audio <span class="tag">MP3 / WAV / OGG</span></h2>
+    <div class="upload">
+      <div><b>Pilih satu file audio</b></div>
+      <input id="file" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*">
+      <div class="file" id="filename">Belum ada file dipilih</div>
+      <div class="hint">Audio diproses langsung di browser perangkatmu. File tidak diunggah ke server.</div>
+    </div>
+    <div class="controls">
+      <button id="play" disabled>▶ Play perbandingan</button>
+      <button id="stop" class="secondary" disabled>■ Stop</button>
+      <button id="original" class="secondary" disabled>▶ Original saja</button>
+      <button id="processed" class="secondary" disabled>▶ Hasil efek saja</button>
+      <button id="reset" class="secondary">Reset efek</button>
+    </div>
+    <div class="status" id="status">Pilih file audio untuk mulai.</div>
+    <div class="meter"><span id="progress"></span></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>2. Suara original</h2>
+      <div class="row"><label for="origVol">Volume original</label><output id="origVolVal">100%</output><input id="origVol" type="range" min="0" max="1" step=".01" value="1"></div>
+      <div class="hint">Suara asli tanpa efek. Saat mode perbandingan aktif, suara ini diputar bersamaan dengan versi efek.</div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Suara hasil setting</h2>
+      <div class="row"><label for="fxVol">Volume hasil efek</label><output id="fxVolVal">30%</output><input id="fxVol" type="range" min="0" max="1" step=".01" value=".3"></div>
+      <div class="row"><label for="pan">Pan kiri / kanan</label><output id="panVal">0</output><input id="pan" type="range" min="-1" max="1" step=".01" value="0"></div>
+      <div class="hint">Untuk kesan stereo, atur pan sedikit ke kiri/kanan. Headphone membantu mendengar perbedaannya.</div>
+    </section>
+
+    <section class="panel wide">
+      <h2>4. EqualizerSoundEffect <span class="tag">Roblox-style</span></h2>
+      <div class="row"><label for="low">LowGain (bass)</label><output id="lowVal">-3 dB</output><input id="low" type="range" min="-80" max="10" value="-3"></div>
+      <div class="row"><label for="mid">MidGain (mid)</label><output id="midVal">+2 dB</output><input id="mid" type="range" min="-80" max="10" value="2"></div>
+      <div class="row"><label for="high">HighGain (treble)</label><output id="highVal">-5 dB</output><input id="high" type="range" min="-80" max="10" value="-5"></div>
+    </section>
+
+    <section class="panel">
+      <h2>5. DistortionSoundEffect</h2>
+      <div class="row"><label for="dist">Level</label><output id="distVal">0.03</output><input id="dist" type="range" min="0" max="1" step=".01" value=".03"></div>
+      <div class="hint">Menambah karakter kasar/pecah. Nilai kecil cocok untuk efek TOA yang tipis.</div>
+    </section>
+
+    <section class="panel">
+      <h2>6. PitchShiftSoundEffect <span class="tag">perkiraan</span></h2>
+      <div class="row"><label for="pitch">Octave</label><output id="pitchVal">0.00</output><input id="pitch" type="range" min="-1" max="1" step=".01" value="0"></div>
+      <div class="hint">Preview web memakai perubahan playback rate, jadi pitch dan durasi ikut berubah. Ini bukan algoritma pitch-shift Roblox yang persis.</div>
+    </section>
+
+    <section class="panel">
+      <h2>7. CompressorSoundEffect</h2>
+      <div class="row"><label for="threshold">Threshold</label><output id="thresholdVal">-20 dB</output><input id="threshold" type="range" min="-60" max="0" value="-20"></div>
+      <div class="row"><label for="ratio">Ratio</label><output id="ratioVal">2:1</output><input id="ratio" type="range" min="1" max="20" step=".5" value="2"></div>
+      <div class="row"><label for="attack">Attack</label><output id="attackVal">0.05 s</output><input id="attack" type="range" min="0" max="1" step=".01" value=".05"></div>
+      <div class="row"><label for="release">Release</label><output id="releaseVal">0.20 s</output><input id="release" type="range" min=".01" max="1" step=".01" value=".2"></div>
+    </section>
+
+    <section class="panel">
+      <h2>8. EchoSoundEffect</h2>
+      <div class="row"><label for="echo">Wet / kekuatan echo</label><output id="echoVal">0%</output><input id="echo" type="range" min="0" max="1" step=".01" value="0"></div>
+      <div class="row"><label for="delay">Delay time</label><output id="delayVal">0.18 s</output><input id="delay" type="range" min=".05" max="1" step=".01" value=".18"></div>
+      <div class="hint">Echo browser ini simulasi sederhana, bukan replika identik efek Roblox.</div>
+    </section>
+
+    <section class="panel">
+      <h2>9. ReverbSoundEffect</h2>
+      <div class="row"><label for="reverb">Wet / kekuatan reverb</label><output id="reverbVal">0%</output><input id="reverb" type="range" min="0" max="1" step=".01" value="0"></div>
+      <div class="hint">Menambahkan kesan pantulan ruang. Gunakan sedikit untuk simulasi suara dari pengeras suara di area terbuka/ruangan.</div>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Catatan kompatibilitas</h2>
+    <p class="hint">Ini adalah alat preview audio berbasis Web Audio API, bukan emulator resmi Roblox Studio. Equalizer, distortion, compressor, echo, reverb, volume, dan pan dapat dipratinjau. Pitch memakai perubahan kecepatan sehingga durasi ikut berubah. Efek Roblox lain seperti Chorus dan algoritma PitchShift Roblox tidak direplikasi persis. Nilai kontrol dapat kamu salin ke Properties Roblox sebagai titik awal, lalu sesuaikan di Studio.</p>
+  </section>
+  <footer>RHProject Sound Lab • Audio tetap berada di perangkat selama halaman ini dibuka.</footer>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+let ctx, buffer, sourceA, sourceB, nodes = {}, startedAt=0, raf=0;
+const fileInput=$('file');
+function ensureContext(){if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); return ctx;}
+function makeImpulse(seconds=1.7,decay=2.4){
+ const c=ensureContext(),len=Math.floor(c.sampleRate*seconds),b=c.createBuffer(2,len,c.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}
+ return b;
+}
+function buildGraph(){
+ const c=ensureContext();
+ const input=c.createGain(),low=c.createBiquadFilter(),mid=c.createBiquadFilter(),high=c.createBiquadFilter();
+ low.type='lowshelf';low.frequency.value=250;
+ mid.type='peaking';mid.frequency.value=1200;mid.Q.value=0.8;
+ high.type='highshelf';high.frequency.value=3500;
+ const shaper=c.createWaveShaper();shaper.oversample='4x';
+ const comp=c.createDynamicsCompressor();
+ const delay=c.createDelay(1.2),echoGain=c.createGain(),dry=c.createGain();
+ const convolver=c.createConvolver(),revGain=c.createGain();
+ const pan=c.createStereoPanner(),vol=c.createGain();
+ input.connect(low);low.connect(mid);mid.connect(high);high.connect(shaper);shaper.connect(comp);
+ comp.connect(dry);dry.connect(pan);
+ comp.connect(delay);delay.connect(echoGain);echoGain.connect(pan);
+ comp.connect(convolver);convolver.connect(revGain);revGain.connect(pan);
+ pan.connect(vol);vol.connect(c.destination);
+ nodes={input,low,mid,high,shaper,comp,delay,echoGain,dry,convolver,revGain,pan,vol};
+ updateFx();
+}
+function curve(amount){
+ const n=2048,arr=new Float32Array(n),k=amount*80;
+ for(let i=0;i<n;i++){let x=i*2/n-1;arr[i]=k===0?x:((3+k)*x*20*Math.PI/180)/(Math.PI+k*Math.abs(x));}
+ return arr;
+}
+function updateFx(){
+ if(!nodes.input)return;
+ nodes.low.gain.value=+$('low').value;nodes.mid.gain.value=+$('mid').value;nodes.high.gain.value=+$('high').value;
+ nodes.shaper.curve=curve(+$('dist').value);nodes.shaper.oversample='4x';
+ nodes.comp.threshold.value=+$('threshold').value;nodes.comp.ratio.value=+$('ratio').value;
+ nodes.comp.attack.value=+$('attack').value;nodes.comp.release.value=+$('release').value;
+ nodes.delay.delayTime.value=+$('delay').value;
+ const e=+$('echo').value;nodes.echoGain.gain.value=e*.45;nodes.dry.gain.value=1-e*.18;
+ nodes.convolver.buffer=makeImpulse();nodes.revGain.gain.value=+$('reverb').value*.5;
+ nodes.pan.pan.value=+$('pan').value;nodes.vol.gain.value=+$('fxVol').value;
+}
+function stop(){
+ [sourceA,sourceB].forEach(s=>{if(s){try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}}});
+ sourceA=sourceB=null;cancelAnimationFrame(raf);$('progress').style.width='0%';
+}
+function start(which){
+ if(!buffer)return;
+ stop();const c=ensureContext();c.resume();
+ const offset=0;
+ if(which==='both'||which==='original'){
+  sourceA=c.createBufferSource();sourceA.buffer=buffer;
+  const g=c.createGain();g.gain.value=+$('origVol').value;
+  sourceA.connect(g);g.connect(c.destination);sourceA.start(0,offset);sourceA.onended=()=>{if(sourceA){sourceA=null;}};
+ }
+ if(which==='both'||which==='processed'){
+  buildGraph();sourceB=c.createBufferSource();sourceB.buffer=buffer;
+  const octave=+$('pitch').value;sourceB.playbackRate.value=Math.pow(2,octave);
+  sourceB.connect(nodes.input);sourceB.start(0,offset);sourceB.onended=()=>{if(sourceB){sourceB=null;}};
+ }
+ $('status').textContent=which==='both'?'Memutar original + hasil efek bersamaan.':which==='original'?'Memutar original saja.':'Memutar hasil efek saja.';
+ startedAt=c.currentTime;
+ const duration=buffer.duration/(which==='processed'?Math.pow(2,+$('pitch').value):1);
+ const tick=()=>{const elapsed=c.currentTime-startedAt;$('progress').style.width=Math.min(100,elapsed/duration*100)+'%';if(elapsed<duration)raf=requestAnimationFrame(tick);};
+ tick();
+}
+fileInput.addEventListener('change',async()=>{
+ const f=fileInput.files[0];if(!f)return;
+ $('filename').textContent=f.name;
+ $('status').textContent='Membaca audio…';
+ try{const c=ensureContext();const arr=await f.arrayBuffer();buffer=await c.decodeAudioData(arr);
+  ['play','stop','original','processed'].forEach(id=>$(id).disabled=false);
+  $('status').textContent=`Siap • ${buffer.duration.toFixed(1)} detik • ${(buffer.sampleRate/1000).toFixed(1)} kHz`;
+ }catch(e){buffer=null;$('status').textContent='File tidak bisa dibaca. Coba MP3 atau WAV lain.';}
+});
+$('play').onclick=()=>start('both');$('original').onclick=()=>start('original');$('processed').onclick=()=>start('processed');$('stop').onclick=()=>{stop();$('status').textContent='Playback dihentikan.';};
+const defaults={origVol:1,fxVol:.3,pan:0,low:-3,mid:2,high:-5,dist:.03,pitch:0,threshold:-20,ratio:2,attack:.05,release:.2,echo:0,delay:.18,reverb:0};
+function reset(){for(const [id,v] of Object.entries(defaults))$(id).value=v;refreshLabels();updateFx();}
+$('reset').onclick=reset;
+const suffix={origVol:'%',fxVol:'%',pan:'',low:' dB',mid:' dB',high:' dB',dist:'',pitch:'',threshold:' dB',ratio:':1',attack:' s',release:' s',echo:'%',delay:' s',reverb:'%'};
+function refreshLabels(){for(const id of Object.keys(defaults)){let v=+$ (id).value; if(id==='origVol'||id==='fxVol'||id==='echo'||id==='reverb')v=Math.round(v*100);$(id+'Val').textContent=(v>0&&['low','mid','high'].includes(id)?'+':'')+Number(v.toFixed(2))+suffix[id];}}
+for(const id of Object.keys(defaults))$(id).addEventListener('input',()=>{refreshLabels();updateFx();if(id==='fxVol'&&nodes.vol)nodes.vol.gain.value=+$('fxVol').value;});
+refreshLabels();
+})();
+</script>
+</body>
+</html>
